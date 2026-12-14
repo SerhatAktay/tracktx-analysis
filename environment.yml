@@ -1,0 +1,26 @@
+name: tracktx-analysis
+channels: [conda-forge, bioconda, nodefaults]
+dependencies:
+  - python=3.12
+  - numpy=2.3
+  - pandas=3.0
+  - scipy=1.16
+  - matplotlib=3.10
+  - scikit-learn     # the TrackTx divergent caller, run by some analyses
+  - pyyaml
+  - pysam
+  - pybigwig
+  - pyfaidx
+  - pillow
+  - pypdf
+  - samtools
+  - bedtools
+  - bowtie2
+  - curl
+  - ucsc-liftover
+  - ucsc-bedgraphtobigwig
+  - nextflow=26.04.3 # TrackTx runs
+  - pip
+  - pip:
+      - pydeseq2==0.5.4
+      - logomaker        # sequence logos (tsn_motifs)

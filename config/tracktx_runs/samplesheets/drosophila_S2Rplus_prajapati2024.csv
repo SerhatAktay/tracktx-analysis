@@ -1,0 +1,5 @@
+sample,condition,timepoint,replicate,file1,file2
+S2Rplus_PRO_NHS_rep1,no_heat_shock,0,1,SRR26203338,
+S2Rplus_PRO_HS20min_rep1,heat_shock,20,1,SRR26203340,
+S2Rplus_PRO_NHS_rep2,no_heat_shock,0,2,SRR26203334,
+S2Rplus_PRO_HS20min_rep2,heat_shock,20,2,SRR26203336,

@@ -1,0 +1,143 @@
+# TrackTx parameters: Arabidopsis thaliana leaves, GRO-seq, heat shock. Data: GSE128698.
+# GRO-seq reads are aligned as they are (not reverse-complemented): library_type must stay "groseq".
+samplesheet: "samplesheets/arabidopsis_leaf_liu2021.csv"
+sample_source: "srr"
+paired_end: false
+library_type: "groseq"
+output_dir: "./results/arabidopsis_GSE128698"
+
+reference_genome: "TAIR10"
+spikein_genome:
+annotation_source: "ensembl"
+annotation_exclude_biotypes: ""
+annotation_chr_naming: "none"
+
+adapter_trimming:
+  enabled: true
+  preset: "custom"
+  adapter1: "TGGAATTCTCGGGTGCCAAGGAACTCCAGTCAC"
+  minlen: 12
+
+  adapter2: ''
+umi:
+  enabled: false
+
+  read: R1
+  length: 0
+  location: 5
+  detect_mode: trust
+  detect_tolerance: 1
+  dedup_allmap: false
+barcode:
+  enabled: false
+
+  read: R1
+  length: 0
+  location: 5
+  detect_mode: trust
+  detect_tolerance: 1
+norm:
+  emit_bw: true
+  emit_sicpm: false
+  emit_allmap: true
+  emit_5p: true
+  gene_end_method: tes_window
+  gene_end_window: 500
+  gene_end_min_reads: 10
+
+  gene_end_min_gene_len: 0
+  gene_end_tss_offset: 120000
+  gene_end_tail: 500
+  spike_min_fraction_pct: 0.1
+  timeout_bw: 900
+replicates:
+  merge: true
+  concordance_method: pearson
+  concordance_min: 0.90
+
+  concordance_bin_size: 10000
+pol:
+  contrasts:
+    - ["heat_shock", 5, "no_heat_shock", 0]
+    - ["primed_heat_shock", 5, "primed_no_heat_shock", 0]
+    - ["primed_no_heat_shock", 0, "no_heat_shock", 0]
+  top_n: 100
+  plots: true
+
+  tss_win: 50
+  body_offset_min: 2000
+  body_offset_frac: 0.1
+  min_body_frac: 0.1
+  min_body_len: 0
+  pi_min_body_count: 10
+  prior_count: 1.0
+  min_expr: 1.0
+  feature_types: gene,transcript
+  fail_if_no_genes: false
+advanced:
+  divergent_threshold: auto
+  divergent_sum_thr: auto
+  divergent_fdr: 0.7
+  divergent_calibration_percentile: 65
+  divergent_calibration_sum_multiplier: 1.5
+  divergent_merge_gap: 50
+  divergent_nt_window: 300
+  divergent_bin_gap: 50
+  divergent_bg_window: 100
+  divergent_balance: 0.0
+  divergent_qc: true
+
+  divergent_calibration_method: target_peaks
+  divergent_target_peaks: 400000
+  divergent_calibration_background_lower: false
+  divergent_exclude_contigs: ^(chr)?(M|MT|Mt|Pt|ChrM|ChrC|chrM|chrC)$
+  divergent_fallback_top_frac: 0.0
+  prep_insert_minlen: 12
+functional_regions:
+  tss_active_pm: 500
+  prom_up: 250
+  prom_down: 250
+
+  div_inner: 250
+  div_outer: 750
+  tw_length: 3000
+  active_slop: 0
+  min_signal: 0.0
+  min_signal_mode: absolute
+  min_signal_quantile: 0.9
+  allow_unstranded: true
+  cps_pm: 300
+publish_trimmed_fastq: true
+publish_alignments: true
+output:
+  cpm: true
+  crpmsi: true
+  raw_tracks: true
+  bigwig: true
+  bedgraph: true
+
+revcomp_r1:
+signal_end:
+spikein_fasta:
+custom_spikein_id:
+gtf_path:
+gtf_url:
+reports_plots: 0
+fastqc_raw: true
+counts_allow_index_build: true
+force_sort_bedgraph: false
+publish_sra_fastq: true
+publish_references_gtf: true
+sra_download_source: auto
+fastq_gzip: false
+sra_max_size: 200G
+control_label: no_heat_shock
+align:
+  multimap_k: 4
+  pe_signal_mate: read2
+qc:
+  enabled: true
+  mapq: 10
+  dedup: true
+  fail_map_rate_below:
+  fail_strand_min:

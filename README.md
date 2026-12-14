@@ -1,0 +1,41 @@
+# TrackTx: analysis code
+
+Code that takes the output of the TrackTx pipeline for the nine public run-on datasets and rebuilds the analysis tables of the TrackTx paper. No data are stored here: running the code rebuilds them.
+
+TrackTx (the Nextflow pipeline) lives at https://github.com/serhataktay/tracktx. This repository holds what the paper adds on top of it: the run configuration of every dataset, the analysis of the pipeline output and the robustness checks.
+
+## Rebuild
+
+1. **Environment.** `conda env create -f environment.yml && conda activate tracktx-analysis`. Nextflow and Docker are needed for step 3. `bedtools`, `samtools` and `liftOver` must be on PATH; the robustness check also needs `bedGraphToBigWig`.
+2. **Reads.** Each sample sheet in `config/tracktx_runs/samplesheets/` lists the SRA or ENA run accessions (GEO accessions in `config/datasets_manifest.tsv`). TrackTx downloads them.
+3. **TrackTx runs.** One run per dataset with a parameter file in `config/tracktx_runs/params/`, for example `./run_pipeline.sh --params-file params/human_K562_vihervaara2017.yaml` from a TrackTx checkout (copy the parameter files and sample sheets into its `params/` and `samplesheets/` folders). The paper used a development version of TrackTx 1.4.0. Outputs go to one folder per dataset below one results folder. (The Arabidopsis run was launched under the former file name arabidopsis_leaf_liu2019.yaml.)
+4. **Analysis.** `./run_all.sh /path/to/tracktx/results [first_step]` writes tables and diagnostic plots to `results/` (`OUT` changes the folder). The two compute cost steps need the FASTQ files (`00_sra_cache`) and the logs of every run; set `SKIP_COST=1` to leave them out when you do not have these. Set `NEXTFLOW_LOGS='dir1 dir2'` (folders with the `.nextflow.log*` files of all attempts) to also rebuild the CPU cost of resumed runs.
+5. **Robustness check.** `TRACKTX_RESULTS=/path/to/tracktx/results scripts/1_qc/run_robustness.sh` (duplicates and multimapping reads). It is not part of `run_all.sh`; run `scripts/7_tables/collect_tables.py` again afterwards.
+
+Self-test without real data: `python3 -I tests/test_synthetic.py` (planted-truth checks) and `python3 -I tests/test_cache.py` (reuse of intermediates).
+
+## Layout
+
+| Path | Content |
+|---|---|
+| `config/` | dataset manifest, ortholog tables, chaperone families; `tracktx_runs/` holds the TrackTx parameter files and sample sheets |
+| `scripts/0_cohort` | compute cost and ortholog tables |
+| `scripts/1_qc` | library, replicate and spike-in quality; robustness check |
+| `scripts/2_expression` | differential expression and normalization |
+| `scripts/3_pausing` | pausing and baseline architecture |
+| `scripts/4_enhancers` | enhancers, clusters, heat shock elements, locus selection |
+| `scripts/5_cross_species` | agreement between datasets |
+| `scripts/6_profiles` | per-gene calls and signal matrices |
+| `scripts/7_tables` | collects the tables of the paper into `results/tables/supplement/` |
+| `scripts/lib` | shared code |
+| `scripts/8_extensions` | held-out enhancer profiles, HSF tests and contrasts behind the main figures |
+| `tests/` | synthetic-data tests |
+| `FIGURE_MAP.md` | which analysis scripts lie behind each figure |
+
+## Not included
+
+Raw reads, alignments, tracks and result tables are large and are produced by the steps above (`results/` is git-ignored). Reference genomes and annotations are fetched by TrackTx. The source papers are not redistributed.
+
+## License
+
+MIT (see `LICENSE`).

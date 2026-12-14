@@ -1,0 +1,11 @@
+# Code only. Everything below is rebuilt by the scripts.
+__pycache__/
+*.pyc
+.DS_Store
+._*
+results/
+archive/
+*.bam
+*.bw
+*.bigWig
+*.fastq*

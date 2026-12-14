@@ -1,0 +1,26 @@
+group	organism	gene_symbols	notes
+Inducible HSP70	human	HSPA1A;HSPA1B	Canonical stress-inducible paralog pair (hs1/T2T annotation)
+Inducible HSP70	dog	HSP70	canFam6 Ensembl annotation collapses the inducible HSP70 paralogs into a single gene model (no separate HSPA1A/HSPA1B) -- comparison to human/fly/mouse sum is annotation-limited, flag in figure caption
+Inducible HSP70	mouse	Hspa1a;Hspa1b	The mm10 gene models of Hspa1a and Hspa1b have no unique reads (multimapping tandem paralogs); their induction comes from the multimapper-aware recount (multimapper_recount.py), not from DESeq2.
+Hsp70 cluster (Hsp70Aa/Ab/Ba/Bb/Bbb/Bc)	drosophila	Hsp70Aa;Hsp70Ab;Hsp70Ba;Hsp70Bb;Hsp70Bbb;Hsp70Bc	"The tandemly duplicated Hsp70 paralogs of the Drosophila heat-shock literature, kept apart from Hsp68, whose much larger signal would swamp them in a summed group. Shown as a separate bar, not merged with the human, dog and mouse ""Inducible HSP70"" group."
+Hsp68	drosophila	Hsp68	"Kept separate because it dominates total HSP70-family signal by about 100x over the Hsp70A/B cluster and shows a different (mildly increased, not released) pausing trend. The closest functional analog of the ""Inducible HSP70"" group, shown separately and not summed into it."
+HSP40/DNAJB	human	DNAJB1	
+HSP40/DNAJB	drosophila	DnaJ-1	Commonly cited Hsp40 ortholog in Drosophila heat-shock literature
+HSP40/DNAJB	dog	DNAJB1	1:1 symbol match in canFam6
+HSP40/DNAJB	mouse	Dnajb1	1:1 symbol match in mm10, clean gene model (no truncation/coordinate issues found)
+HSP90	human	HSP90AA1;HSP90AB1	Inducible (AA1) and constitutive (AB1) paralogs
+HSP90	drosophila	Hsp83	Single Drosophila HSP90 ortholog
+HSP90	dog	HSP90AA1;HSP90AB1	1:1 symbol match in canFam6
+HSP90	mouse	Hsp90aa1;Hsp90ab1	1:1 symbol match in mm10, clean gene models
+Small HSP	human	HSPB1	Gene body window is zero-length (is_truncated=1) in the hs1 gene model -- body_cpm/pausing-index not computable, auto-excluded by common.gene_group_signal(); only tss_cpm is usable for this gene
+Small HSP	drosophila	Hsp22;Hsp23;Hsp26;Hsp27	Drosophila small HSP family is expanded relative to human; sum signal across all loci
+Small HSP	dog	HSPB1	Same zero-length gene-body window issue as human (is_truncated=1 in canFam6 gene model); auto-excluded, only tss_cpm usable
+Small HSP	mouse	Hspb1	Same zero-length gene-body window as in human and dog (is_truncated=1 in the mm10 gene model); auto-excluded, only tss_cpm usable. A recurring limit of short single-exon genes in the body-window logic, not species biology.
+HSP110/HSPH1	human	HSPH1	No clear 1:1 Drosophila ortholog identified in dm6 annotation -- excluded from cross-species comparison for this group, human/dog/mouse only
+HSP110/HSPH1	dog	HSPH1	1:1 symbol match in canFam6
+HSP110/HSPH1	mouse	Hsph1	1:1 symbol match in mm10, clean gene model
+Inducible HSP70 (plant)	arabidopsis	HSP70;HSP70T-2	TAIR gene names, not 1:1 orthologous to the animal HSPA1A/HSPA1B pair; plant HSP70 nomenclature is not directly comparable to the animal group. Never pooled into the animal cross-species bars.
+HSFA2 (plant, regulator not chaperone)	arabidopsis	HSFA2	Master transcription factor for Arabidopsis thermomemory (Lamke & Baurle; Friedrich et al.), not a chaperone -- included here because it is the field-standard marker gene for priming/memory, not to imply chaperone-family homology to any animal group.
+HSP101 (plant, no animal ortholog)	arabidopsis	HSP101	ClpB/Hsp100-family disaggregase required for acquired thermotolerance in plants; no direct ortholog in the animal groups.
+Small HSP (plant)	arabidopsis	HSP17.4;HSP17.6A;HSP17.6II	Small HSP family members with the strongest heat-inducible signal in this dataset among the ones checked; not an exhaustive list of the (much larger) Arabidopsis sHSP family.
+HSP90.1 (plant)	arabidopsis	HSP90.1	Inducible cytosolic HSP90 paralog (AT5G52640).
