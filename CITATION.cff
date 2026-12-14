@@ -1,0 +1,12 @@
+cff-version: 1.2.0
+message: "If you use this code, please cite it as below."
+title: "TrackTx analysis: code for the cross-species heat shock analysis of the TrackTx paper"
+type: software
+authors:
+  - family-names: Aktay-Kiselman
+    given-names: Serhat
+    affiliation: "KTH Royal Institute of Technology, Science for Life Laboratory"
+repository-code: "https://github.com/SerhatAktay/tracktx-analysis"
+license: MIT
+version: "1.0.0"
+date-released: "2026-12-14"
