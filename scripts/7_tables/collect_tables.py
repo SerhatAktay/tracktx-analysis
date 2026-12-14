@@ -83,7 +83,7 @@ def param_table():
                      "divergent_threshold": adv.get("divergent_threshold"), "divergent_sum_threshold": adv.get("divergent_sum_thr"),
                      "divergent_merge_gap": adv.get("divergent_merge_gap"), "divergent_pairing_window": adv.get("divergent_nt_window"),
                      "divergent_peak_gap": adv.get("divergent_bin_gap"), "divergent_background_window": adv.get("divergent_bg_window"),
-                     "divergent_target_peaks": adv.get("divergent_target_peaks"), "tracktx_commit": "1.4.0 (development version)"})
+                     "divergent_target_peaks": adv.get("divergent_target_peaks"), "tracktx_commit": "e185b1c (released as v1.5.0)"})
     return pd.DataFrame(rows)
 
 
