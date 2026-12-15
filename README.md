@@ -40,7 +40,7 @@ Raw reads, alignments, tracks and result tables are large and are produced by th
 
 ## Citation
 
-Please cite this code through [CITATION.cff](CITATION.cff) (GitHub's "Cite this repository" button). Archived on Zenodo: [10.5281/zenodo.25191554](https://doi.org/10.5281/zenodo.25191554) always points to the latest version, and version 1.0.0 is [10.5281/zenodo.25191555](https://doi.org/10.5281/zenodo.25191555).
+Please cite this code through [CITATION.cff](CITATION.cff) (GitHub's "Cite this repository" button). Archived on Zenodo: every release has its own DOI, and [10.5281/zenodo.25191554](https://doi.org/10.5281/zenodo.25191554) always points to the latest version.
 
 ## License
 
