@@ -1,5 +1,7 @@
 # TrackTx: analysis code
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25191554.svg)](https://doi.org/10.5281/zenodo.25191554)
+
 Code that takes the output of the TrackTx pipeline for the nine public run-on datasets and rebuilds the analysis tables of the TrackTx paper. No data are stored here: running the code rebuilds them.
 
 TrackTx (the Nextflow pipeline) lives at https://github.com/serhataktay/tracktx. This repository holds what the paper adds on top of it: the run configuration of every dataset, the analysis of the pipeline output and the robustness checks.
@@ -35,6 +37,10 @@ Self-test without real data: `python3 -I tests/test_synthetic.py` (planted-truth
 ## Not included
 
 Raw reads, alignments, tracks and result tables are large and are produced by the steps above (`results/` is git-ignored). Reference genomes and annotations are fetched by TrackTx. The source papers are not redistributed.
+
+## Citation
+
+Please cite this code through [CITATION.cff](CITATION.cff) (GitHub's "Cite this repository" button). Archived on Zenodo: [10.5281/zenodo.25191554](https://doi.org/10.5281/zenodo.25191554) always points to the latest version, and version 1.0.0 is [10.5281/zenodo.25191555](https://doi.org/10.5281/zenodo.25191555).
 
 ## License
 
