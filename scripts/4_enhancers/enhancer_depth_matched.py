@@ -5,7 +5,7 @@ enhancer_depth_matched.py -- do the enhancer calls of the datasets differ by bio
 enhancer_caller_sensitivity.py shows that with one parameter set the number of distal calls follows depth (dog 52k, mouse 47k, K562 29k,
 Drosophila 3.8k, Arabidopsis 1.2k at a 2-read threshold). Here every merged baseline and heat shock track of the animal datasets and
 Arabidopsis is thinned to the same number of 3' end reads (GRO-seq: 5' end reads), by binomial thinning of every single-nucleotide
-count (p = target / total, seed fixed), and the same caller runs on the thinned tracks (--fdr 1.0 --nt-window 1000 --merge-gap 150,
+count (p = target / total, seed fixed), and the same caller runs on the thinned tracks (--fdr 1.0 --merge-gap 150, the run's pairing window,
 per-bin threshold auto, 2 and 3 reads). Per dataset and threshold: distal calls (>= 1 kb from a start site), calls at start sites per
 1,000 starts, and for DH82 the recall of the published enhancers by their own signal and the precision against them.
 
@@ -103,7 +103,7 @@ def main():
                 for th in THRESHOLDS:
                     bed = out / f"{ds}_{d.name}_thr{th or 'auto'}.bed"
                     cmd = [sys.executable, str(det), "--sample", d.name, "--pos", str(Path(tmp) / "pos.bedgraph"), "--neg", str(Path(tmp) / "neg.bedgraph"),
-                           "--out", str(bed), "--fdr", "1.0", "--balance", "0.0", "--nt-window", "1000", "--merge-gap", "150", "--assay-type", atype,
+                           "--out", str(bed), "--fdr", "1.0", "--balance", "0.0", "--merge-gap", "150", "--assay-type", atype,
                            *common.pipeline_caller_args(a.results_dir, ds), "--no-report", "--quiet", "--exclude-contigs", EXCL]
                     if th:
                         cmd += ["--threshold", str(th), "--sum-thr", str(3 * th)]

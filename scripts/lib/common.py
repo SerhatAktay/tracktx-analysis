@@ -834,13 +834,17 @@ def pausing_delta(gated, baseline_condition, treated_condition, timepoint, gene_
 
 def pipeline_caller_args(results_dir, dataset):
     """Detector options that differ from the detector's defaults, read from the TrackTx run's own log, so that a rerun of the
-    caller by the analysis uses the settings of the run it is compared with (target peaks and local-background window)."""
+    caller by the analysis uses the settings of the run it is compared with (pairing window from the parameter file; target peaks and local-background window from the log)."""
     import re
     logs = sorted((Path(results_dir) / dataset / "06_divergent_tx").glob("*/divergent.log"))
     if not logs:
         raise FileNotFoundError(f"no divergent.log for {dataset}")
     text = logs[0].read_text(errors="replace")
-    args = []
+    params = Path(__file__).resolve().parents[2] / "config/tracktx_runs/params"
+    windows = {p["advanced"]["divergent_nt_window"] for p in map(yaml.safe_load, (y.read_text() for y in params.glob("*.yaml")))
+               if Path(p["output_dir"]).name == dataset}
+    assert len(windows) == 1, f"{dataset}: pairing window in the parameter files: {windows}"
+    args = ["--nt-window", str(windows.pop())]
     for flag, pattern in (("--target-peaks", r"giving <= (\d+) peaks"), ("--bg-window", r"user-specified bg_window: (\d+)")):
         m = re.search(pattern, text)
         if m:

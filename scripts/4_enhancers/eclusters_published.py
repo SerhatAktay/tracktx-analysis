@@ -197,12 +197,12 @@ def main():
             t = R / "03_genome_tracks" / cond / "3p"
             if not common.is_fresh(bed, t, det):
                 cmd = [sys.executable, str(det), "--sample", cond, "--pos", str(next(p for p in t.glob("*.3p.pos.bedgraph") if "allMap" not in p.name)), "--neg", str(next(p for p in t.glob("*.3p.neg.bedgraph") if "allMap" not in p.name)),
-                       "--out", str(bed), "--fdr", str(fdr), "--balance", "0.0", "--nt-window", "1000", "--merge-gap", "150", *common.pipeline_caller_args(a.results_dir, DS), "--no-report", "--quiet",
+                       "--out", str(bed), "--fdr", str(fdr), "--balance", "0.0", "--merge-gap", "150", *common.pipeline_caller_args(a.results_dir, DS), "--no-report", "--quiet",
                        "--exclude-contigs", "^(chr)?(M|MT|Mt|Pt|ChrM|ChrC|chrM|chrC)$"]
                 if gs:
                     cmd += ["--genome-sizes", str(gs)]
                 subprocess.run(cmd, check=True)
-            calls.append(pd.read_csv(bed, sep="\t", header=None, usecols=[0, 1, 2], names=["chr", "start", "end"]))
+            calls.append(pd.read_csv(bed, sep="\t", header=None, usecols=[0, 1, 2], names=["chr", "start", "end"], dtype={"chr": str}))
         allc = pd.concat(calls).drop_duplicates().reset_index(drop=True)
         distal = sort_enh(allc[~overlap_flags(allc, tss_pad)])
         cl = eclusters(distal)
@@ -245,10 +245,10 @@ def apply_to_cohort(a, outdir):
             if not common.is_fresh(bed, t, det):
                 cmd = [sys.executable, str(det), "--sample", d.name, "--pos", str(next(p for p in t.glob(f"*.{end}.pos.bedgraph") if "allMap" not in p.name)),
                        "--neg", str(next(p for p in t.glob(f"*.{end}.neg.bedgraph") if "allMap" not in p.name)), "--out", str(bed), "--fdr", "1.0", "--balance", "0.0",
-                       "--nt-window", "1000", "--merge-gap", "150", "--assay-type", atype, *common.pipeline_caller_args(a.results_dir, ds), "--no-report", "--quiet",
+                       "--merge-gap", "150", "--assay-type", atype, *common.pipeline_caller_args(a.results_dir, ds), "--no-report", "--quiet",
                        "--exclude-contigs", "^(chr)?(M|MT|Mt|Pt|ChrM|ChrC|chrM|chrC)$"]
                 subprocess.run(cmd, check=True)
-            calls.append(pd.read_csv(bed, sep="\t", header=None, usecols=[0, 1, 2], names=["chr", "start", "end"]))
+            calls.append(pd.read_csv(bed, sep="\t", header=None, usecols=[0, 1, 2], names=["chr", "start", "end"], dtype={"chr": str}))
         tss = transcript_starts(a.results_dir, ds)
         allc = pd.concat(calls).drop_duplicates().reset_index(drop=True)
         distal = sort_enh(allc[~overlap_flags(allc, tss.assign(start=tss["start"] - 1000, end=tss["end"] + 1000))])

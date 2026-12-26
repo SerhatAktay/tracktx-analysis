@@ -10,7 +10,7 @@ A. dog_threshold_grid, dog_recall_by_signal
    precision (share of calls that overlap a published enhancer), and the published clusters (>= 5 enhancers) whose enhancers it finds.
    If recall is high for strong published enhancers and falls only with signal, the gap is sensitivity, not a different definition.
 B. common_parameters
-   The same detector settings (--fdr 1.0 --nt-window 1000 --merge-gap 150, --threshold auto and 2) on the baseline and treated merged
+   The same detector settings (--fdr 1.0 --merge-gap 150, the run's pairing window, --threshold auto and 2) on the baseline and treated merged
    tracks of every cohort dataset, so that call numbers differ by data and not by tuning: distal calls (>= 1 kb from a start site),
    calls at promoters (within 1 kb of a start site) per 1,000 annotated start sites, and the share of the dataset's own default catalog
    that the common run recovers.
@@ -50,7 +50,7 @@ def run_detector(det, d, end, atype, bed, threshold):
         return
     cmd = [sys.executable, str(det), "--sample", d.name, "--pos", str(t / f"{d.name}.{end}.pos.bedgraph"),
            "--neg", str(t / f"{d.name}.{end}.neg.bedgraph"), "--out", str(bed), "--fdr", "1.0", "--balance", "0.0",
-           "--nt-window", "1000", "--merge-gap", "150", "--assay-type", atype, *common.pipeline_caller_args(d.parents[1].parent, d.parents[1].name), "--no-report", "--quiet", "--exclude-contigs", EXCL]
+           "--merge-gap", "150", "--assay-type", atype, *common.pipeline_caller_args(d.parents[1].parent, d.parents[1].name), "--no-report", "--quiet", "--exclude-contigs", EXCL]
     if threshold:
         cmd += ["--threshold", str(threshold), "--sum-thr", str(3 * threshold)]
     subprocess.run(cmd, check=True)
