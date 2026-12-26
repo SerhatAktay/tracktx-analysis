@@ -45,3 +45,14 @@ Please cite this code through [CITATION.cff](CITATION.cff) (GitHub's "Cite this 
 ## License
 
 MIT (see `LICENSE`).
+
+## Two analyses run after run_all.sh
+
+Both read the outputs of `run_all.sh` and write to `results/figure_data/`:
+
+```
+python3 scripts/4_enhancers/external_h3k27ac.py --results <pipeline results>
+python3 scripts/4_enhancers/tuning_sweep.py --results <pipeline results> --cache <local folder>
+```
+
+`tuning_sweep.py` calls the TrackTx detector: clone TrackTx next to this repository or set `TRACKTX_DETECTOR`. It needs `pyliftover` and `pyBigWig`.
