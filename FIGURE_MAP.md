@@ -5,7 +5,7 @@ Numbers are those of the paper. Names in the last column are `folder/script` und
 | Figure | Content | Analysis behind it |
 |---|---|---|
 | 1 | TrackTx and what one run gives | `0_cohort`, `4_enhancers/locus_selection` |
-| 2 | Library designs, quality and run time | `0_cohort/pipeline_resources`, `1_qc` |
+| 2 | Library designs, quality and run time | `0_cohort/pipeline_resources`, `0_cohort/read_fate`, `0_cohort/cpu_by_step`, `1_qc` |
 | 3 | Single-nucleotide tracks | `6_profiles`, `3_pausing`, `5_cross_species/tsn_motifs` |
 | 4 | Known heat shock response | `2_expression`, `3_pausing/pause_body_ratio`, `8_extensions/hsf1_tests` |
 | 5 | Detector settings | `4_enhancers/tuning_sweep`, `caller_settings` |

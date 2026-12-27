@@ -25,6 +25,8 @@ step() {
 [ -n "${SKIP_COST:-}" ] || step 0_cohort/pipeline_resources  --results-dir "$RESULTS" --outdir "$OUT"
 # CPU cost from the Nextflow logs of every attempt (resumed runs): NEXTFLOW_LOGS='dir1 dir2' (folders with .nextflow.log* files)
 [ -n "${NEXTFLOW_LOGS:-}" ] && step 0_cohort/pipeline_resources_from_logs --results-dir "$RESULTS" --logs $NEXTFLOW_LOGS --outdir "$OUT"
+[ -n "${NEXTFLOW_LOGS:-}" ] && step 0_cohort/cpu_by_step --results-dir "$RESULTS" --logs $NEXTFLOW_LOGS
+step 0_cohort/read_fate --results-dir "$RESULTS"
 
 # 1 + 2: normalization and differential expression (differential_expression feeds almost everything below)
 step 2_expression/differential_expression "${RA[@]}" ${D[@]+"${D[@]}"}

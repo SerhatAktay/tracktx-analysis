@@ -89,6 +89,8 @@ def main():
     results_dir = Path(args.results_dir)
     figdir, tabdir = common.script_output_dirs(args.outdir, "pipeline_resources")
 
+    old = tabdir / "resource_summary.tsv"
+    previous = pd.read_csv(old, sep="\t").set_index("dataset_dir") if old.exists() else pd.DataFrame()
     rows = []
     for trace_path in sorted(results_dir.glob("*/trace/trace.txt")):
         dataset_dir = trace_path.parent.parent.name
@@ -106,9 +108,13 @@ def main():
         fq = [f for d in libs for f in d.iterdir() if f.name.endswith((".fastq", ".fastq.gz"))]
         summary["n_libraries"] = len(libs)
         summary["input_fastq_gb"] = round(sum(f.stat().st_size for f in fq) / 1e9, 1)
-        summary["trace_complete"] = bool(libs) and summary["n_align_tasks"] >= len(libs)
+        n = len(libs)
+        if not libs and dataset_dir in previous.index:  # FASTQ cache deleted after the run: same accessions, keep the recorded input size
+            n, summary["n_libraries"] = int(previous.n_libraries[dataset_dir]), int(previous.n_libraries[dataset_dir])
+            summary["input_fastq_gb"] = previous.input_fastq_gb[dataset_dir]
+        summary["trace_complete"] = bool(n) and summary["n_align_tasks"] >= n
         c = summary["trace_complete"]
-        summary["cpu_hours_per_library"] = summary["total_cpu_time_hours"] / len(libs) if c else None
+        summary["cpu_hours_per_library"] = summary["total_cpu_time_hours"] / n if c else None
         summary["cpu_hours_per_gb_fastq"] = summary["total_cpu_time_hours"] / summary["input_fastq_gb"] if c and summary["input_fastq_gb"] else None
         rows.append(summary)
         print(f"[info] {dataset_dir}: {summary['n_tasks']} tasks, "
