@@ -9,6 +9,7 @@ downstream. Signal is |value| of the 3' end bigWig (the active site of Pol II in
 exactly over bins with prefix integrals of each chromosome's step intervals, so a whole chromosome
 is read once and any number of windows are binned without further disk access.
 """
+import importlib.util
 import os
 import sys
 from pathlib import Path
@@ -429,3 +430,12 @@ def load_enh(dataset):
     reg = e[["chr", "start", "end"]].drop_duplicates().reset_index(drop=True)
     keep = reg[enhancer_mask(dataset, reg)]
     return e.merge(keep, on=["chr", "start", "end"])
+
+
+def load_module(name, path):
+    """import a sibling script by path (its folder name starts with a digit, so `import` cannot)"""
+    spec = importlib.util.spec_from_file_location(name, path)
+    mod = importlib.util.module_from_spec(spec)
+    sys.modules[name] = mod
+    spec.loader.exec_module(mod)
+    return mod

@@ -16,7 +16,6 @@ Output: data/ecluster_biology/neighbour_excess.tsv, one row per set, species, W 
 observed / chance mean, fold_lo and fold_hi = observed / the 97.5th and 2.5th percentile of chance, chance_hi = 97.5th percentile / mean.
 Run after 42, 49 and 60.
 """
-import importlib.util
 import sys
 from pathlib import Path
 
@@ -25,17 +24,10 @@ import pandas as pd
 
 HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE), str(HERE.parent / "lib"), str(HERE.parent / "lib")]
+from ana import load_module  # noqa: E402
 
 
-def _mod(name, path):
-    spec = importlib.util.spec_from_file_location(name, path)
-    mod = importlib.util.module_from_spec(spec)
-    sys.modules[name] = mod
-    spec.loader.exec_module(mod)
-    return mod
-
-
-c60 = _mod("c60", HERE / "caller_settings.py")
+c60 = load_module("c60", HERE / "caller_settings.py")
 e42, ana = c60.e42, c60.ana
 import common  # noqa: E402
 

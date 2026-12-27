@@ -91,27 +91,6 @@ def build_cache(s):
     return out
 
 
-def hse_curve(fa, loci, w=500, step=20):
-    """Probability per bin that a locus has an HSE start. loci: DataFrame chr, pos, strand."""
-    nb = (2 * w) // step
-    hit, tot = np.zeros(nb), 0
-    for r in loci.itertuples():
-        lo = int(r.pos) - w
-        if lo < 0 or r.chr not in fa:
-            continue
-        sq = str(fa[r.chr][lo:int(r.pos) + w]).upper()
-        if len(sq) != 2 * w:
-            continue
-        if r.strand == "-":
-            sq = sq.translate(COMP)[::-1]
-        tot += 1
-        bins = {m.start() // step for m in HSE.finditer(sq)}
-        for b in bins:
-            if b < nb:
-                hit[b] += 1
-    return (hit / max(tot, 1)), tot
-
-
 def hse_count(fa, loci, w=300):
     """(loci with at least one HSE within +/-w nt of the anchor, loci examined). loci: chr, pos, strand."""
     hit = tot = 0

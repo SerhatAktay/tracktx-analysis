@@ -12,7 +12,6 @@ draws, and with them its reported intervals, do not change. Needs 42's replicate
 
 Output: data/ecluster_biology/enhancer_gene_replicates.tsv
 """
-import importlib.util
 import sys
 from pathlib import Path
 
@@ -22,19 +21,13 @@ import pandas as pd
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 sys.path[:0] = [str(HERE.parent / "lib"), str(ROOT / "scripts/lib")]
+from ana import load_module  # noqa: E402
 
 
-def _mod(name, path):
-    spec = importlib.util.spec_from_file_location(name, path)
-    mod = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(mod)
-    return mod
-
-
-e42 = _mod("e42", HERE / "ecluster_biology.py")
+e42 = load_module("e42", HERE / "ecluster_biology.py")
 ana = e42.ana
 import common  # noqa: E402
-oc = _mod("oc", ROOT / "scripts/5_cross_species/ortholog_conservation.py")
+oc = load_module("oc", ROOT / "scripts/5_cross_species/ortholog_conservation.py")
 
 
 def main():

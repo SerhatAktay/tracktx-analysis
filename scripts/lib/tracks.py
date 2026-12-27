@@ -9,7 +9,6 @@ because scripts use a local variable called `tracks`.
 
 import functools
 import re
-import os
 from pathlib import Path
 
 import numpy as np
@@ -289,27 +288,6 @@ def close_track_group(handles):
             bw.close()
 
 
-def open_all_tracks(tracks_dir, track_kinds):
-    """Open every available bigwig for every sample/track kind under tracks_dir (raw
-    03_genome_tracks layout). track_kinds = {kind: (subdir, file_suffix)}."""
-    import pyBigWig
-    handles = {k: [] for k in track_kinds}
-    used = []
-    for sample_dir in sorted(Path(tracks_dir).iterdir()):
-        if not sample_dir.is_dir():
-            continue
-        found_any = False
-        for kind, (subdir, suffix) in track_kinds.items():
-            f = sample_dir / subdir / f"{sample_dir.name}.{suffix}"
-            if f.exists():
-                handles[kind].append(pyBigWig.open(str(f)))
-                found_any = True
-        if found_any:
-            used.append(sample_dir.name)
-    chrom_sizes = {id(bw): bw.chroms() for lst in handles.values() for bw in lst}
-    return handles, used, chrom_sizes
-
-
 close_all_tracks = close_track_group
 
 
@@ -344,14 +322,6 @@ def call_position(bw_list, chrom_sizes, chrom, lo, hi):
     return None, "no_signal"
 
 
-def call_position_with_signal(bw_list, chrom_sizes, chrom, lo, hi):
-    """Like call_position but also returns the total pooled signal in the window."""
-    vals = window_values(bw_list, chrom_sizes, chrom, lo, hi)
-    if vals.max() > 0:
-        return lo + int(np.argmax(vals)), "signal", float(vals.sum())
-    return None, "no_signal", 0.0
-
-
 def smooth(arr, window):
     """Moving average with edge padding; returns arr unchanged for window <= 1."""
     if window <= 1:
@@ -384,71 +354,6 @@ def resolve_fasta_path(fasta_dir, build_name, dataset_dir):
             if cand.exists():
                 return cand
     return None
-
-
-def preload_contigs(fasta_path, chroms, cache_dir=None):
-    """Read each needed chromosome's full sequence into memory once (a per-window fetch for
-    every gene is a separate random read, slow on external drives). With cache_dir, each
-    contig is also cached to disk (plain text, atomic write) so a rerun after a timeout
-    resumes at once; keyed by genome build + contig name, so it is shared across scripts."""
-    import pysam
-    seqs = {}
-    fasta = None
-    for c in chroms:
-        cache_path = Path(cache_dir) / f"{c}.seq.txt" if cache_dir else None
-        if cache_path is not None and cache_path.exists():
-            seqs[c] = cache_path.read_text()
-            continue
-        if fasta is None:
-            fasta = pysam.FastaFile(str(fasta_path))
-        if c not in fasta.references:
-            continue
-        seq = fasta.fetch(c).upper()
-        seqs[c] = seq
-        if cache_path is not None:
-            # Plain text, not gzip: compressing a large chromosome is itself slow, and disk
-            # space is not the constraint here, wall-clock is.
-            cache_path.parent.mkdir(parents=True, exist_ok=True)
-            tmp_path = cache_path.with_suffix(cache_path.suffix + f".{os.getpid()}.tmp")
-            tmp_path.write_text(seq)
-            tmp_path.replace(cache_path)
-    if fasta is not None:
-        fasta.close()
-    return seqs
-
-
-def extract_window_seq(contig_seqs, chrom, pos, strand, flank):
-    seq_full = contig_seqs.get(chrom)
-    if seq_full is None:
-        return None
-    lo, hi = pos - flank, pos + flank + 1
-    if lo < 0 or hi > len(seq_full):
-        return None
-    seq = seq_full[lo:hi]
-    if strand == "-":
-        seq = revcomp(seq)
-    if len(seq) != 2 * flank + 1 or any(c not in "ACGT" for c in seq):
-        return None
-    return seq
-
-
-def build_pfm(seqs, flank):
-    positions = list(range(-flank, flank + 1))
-    width = 2 * flank + 1
-    base_to_idx = {b: i for i, b in enumerate(BASES)}
-    if not seqs:
-        return pd.DataFrame(0.0, index=positions, columns=BASES)
-    arr = np.array([[base_to_idx[c] for c in seq] for seq in seqs], dtype=np.int8)
-    counts = np.zeros((width, 4), dtype=np.float64)
-    for col in range(width):
-        counts[col] = np.bincount(arr[:, col], minlength=4)
-    freq = pd.DataFrame(counts, index=positions, columns=BASES)
-    return freq.div(freq.sum(axis=1), axis=0).fillna(0.0)
-
-
-def to_information_content(freq):
-    import logomaker
-    return logomaker.transform_matrix(freq, from_type="probability", to_type="information")
 
 
 def bw_sum(bw, chroms, wins):

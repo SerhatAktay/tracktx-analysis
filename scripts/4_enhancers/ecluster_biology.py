@@ -16,7 +16,6 @@ the published rule from tables/cross_species/ecluster_figure/ecluster_members.ts
 Outputs: data/ecluster_biology/*.tsv   (enhancer tables enh_<species>.tsv and replicate counts rep_<species>.tsv are caches)
 Run: TRACKTX_RESULTS=... python3 ecluster_biology.py
 """
-import importlib.util
 import re
 import subprocess
 import sys
@@ -30,17 +29,11 @@ import pandas as pd
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[0] / "lib"))
 import ana
+from ana import load_module
 
 
-def _mod(name, path):
-    spec = importlib.util.spec_from_file_location(name, path)
-    m = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(m)
-    return m
-
-
-r28 = _mod("r28", HERE.parent / "3_pausing/pause_peak_replicates.py")
-ecp = _mod("ecp", ana.TT / "scripts/4_enhancers/eclusters_published.py")
+r28 = load_module("r28", HERE.parent / "3_pausing/pause_peak_replicates.py")
+ecp = load_module("ecp", ana.TT / "scripts/4_enhancers/eclusters_published.py")
 OUT = ana.DATA / "ecluster_biology"
 CIG = re.compile(r"(\d+)([MDN=X])")
 FILTER_READS = 8

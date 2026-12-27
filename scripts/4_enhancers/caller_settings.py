@@ -13,7 +13,6 @@ calls must equal the pipeline's own, and the number of enhancers and clusters is
 
 Outputs: data/ecluster_biology/{caller_settings,caller_settings_pairs}.tsv; calls in data/caller_settings/<setting>/
 """
-import importlib.util
 import subprocess
 import sys
 from multiprocessing import Pool
@@ -25,18 +24,11 @@ import pandas as pd
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 sys.path[:0] = [str(HERE.parent / "lib"), str(ROOT / "scripts/lib"), str(HERE), str(ROOT / "scripts/4_enhancers")]
+from ana import load_module  # noqa: E402
 
 
-def _mod(name, path):
-    spec = importlib.util.spec_from_file_location(name, path)
-    mod = importlib.util.module_from_spec(spec)
-    sys.modules[name] = mod
-    spec.loader.exec_module(mod)
-    return mod
-
-
-e42 = _mod("e42", HERE / "ecluster_biology.py")
-ede = _mod("ede", ROOT / "scripts/4_enhancers/enhancer_de.py")
+e42 = load_module("e42", HERE / "ecluster_biology.py")
+ede = load_module("ede", ROOT / "scripts/4_enhancers/enhancer_de.py")
 ana, ecp = e42.ana, e42.ecp
 import common  # noqa: E402
 from tracks import bw_sum  # noqa: E402

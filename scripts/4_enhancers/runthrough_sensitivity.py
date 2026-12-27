@@ -20,7 +20,6 @@ Outputs in data/ecluster_biology/:
 Run after 42, 47 and 49.
 """
 import ast
-import importlib.util
 import sys
 from pathlib import Path
 
@@ -30,21 +29,15 @@ import pandas as pd
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 sys.path[:0] = [str(HERE.parent / "lib"), str(ROOT / "scripts/lib")]
+from ana import load_module  # noqa: E402
 
 
-def _mod(name, path):
-    spec = importlib.util.spec_from_file_location(name, path)
-    mod = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(mod)
-    return mod
-
-
-e42 = _mod("e42", HERE / "ecluster_biology.py")
-e49 = _mod("e49", HERE / "runthrough_ratio.py")
-e08 = _mod("e08", HERE / "enhancer_profiles.py")
+e42 = load_module("e42", HERE / "ecluster_biology.py")
+e49 = load_module("e49", HERE / "runthrough_ratio.py")
+e08 = load_module("e08", HERE / "enhancer_profiles.py")
 ana, ecp = e42.ana, e42.ecp
 import common  # noqa: E402
-oc = _mod("oc", ROOT / "scripts/5_cross_species/ortholog_conservation.py")
+oc = load_module("oc", ROOT / "scripts/5_cross_species/ortholog_conservation.py")
 
 CUTS = (0.25, 0.5, 1.0)
 MAIN_CUT = 0.5

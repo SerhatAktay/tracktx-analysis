@@ -152,24 +152,3 @@ def build(root, fasta_dir, seed=0):
         lines.append("chr1\t10000\t16000\tGene_body\t0\t+\t10000\t16000\t255,0,0")
         (fr / "functional_regions.bed").write_text("\n".join(lines) + "\n")
     return genes
-
-
-def write_manifest_and_de(tmp, genes):
-    """datasets_manifest.tsv and a DE table (induced genes 0-9, repressed 10-29) under <tmp>."""
-    pd.DataFrame([{"dataset_dir": DS, "organism": "human", "stressor": "heat_shock", "stressor_type": "thermal",
-                   "baseline_condition": "no_heat_shock", "treated_condition": "heat_shock",
-                   "usable_timepoints": "0;30", "include_in_cross_species": "yes", "spikein_genome": "dm6",
-                   "assay_type": "PRO-seq", "notes": "", "arm_label": ""}]).to_csv(Path(tmp) / "datasets_manifest.tsv", sep="\t", index=False)
-    pd.DataFrame([{"group": "Inducible HSP70", "organism": "human", "gene_symbols": "HSPX0", "notes": "fixture"}]).to_csv(
-        Path(tmp) / "chaperone_ortholog_manifest.tsv", sep="\t", index=False)
-    n = len(genes)
-    lfc, padj = np.zeros(n), np.full(n, 0.9)
-    lfc[:10], padj[:10] = 3.0, 1e-6
-    lfc[10:30], padj[10:30] = -1.7, 1e-6
-    de = pd.DataFrame({"dataset": DS, "arm_label": "", "treated_timepoint_min": 30, "gene_id": genes.gene_id,
-                       "gene_name": genes.gene_name, "log2FoldChange": lfc, "pvalue": padj, "padj": padj, "organism": "human",
-                       "baseline_condition": "no_heat_shock", "treated_condition": "heat_shock"})
-    ko = de.assign(arm_label="KO", log2FoldChange=-de["log2FoldChange"])   # a second arm with the opposite calls
-    p = Path(tmp) / "de_track_fixture.tsv"
-    pd.concat([de, ko], ignore_index=True).to_csv(p, sep="\t", index=False)
-    return p

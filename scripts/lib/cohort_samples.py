@@ -49,18 +49,3 @@ def samples(results, manifest_dir):
                     "baseline": base, "treated": treated})
     out.sort(key=lambda s: (ORDER.index(s["species"]) if s["species"] in ORDER else 99, s["key"]))
     return out
-
-
-def roster(results, manifest_dir):
-    """One row per folder under `results`: dataset, species, in_manifest, n_samples (03_genome_tracks folders).
-    Species of a folder with no manifest row is the part of its name before the first underscore."""
-    man = pd.read_csv(Path(manifest_dir) / "datasets_manifest.tsv", sep="\t", dtype=str).fillna("")
-    species = dict(zip(man.dataset_dir, man.organism))
-    from common import EXCLUDED_DATASETS
-    rows = []
-    for p in sorted(Path(results).iterdir()):
-        if p.is_dir() and p.name not in EXCLUDED_DATASETS and (p / "03_genome_tracks").is_dir():
-            rows.append({"dataset": p.name, "species": species.get(p.name, p.name.split("_")[0].lower()),
-                         "in_manifest": p.name in species,
-                         "n_samples": sum(1 for q in (p / "03_genome_tracks").iterdir() if q.is_dir())})
-    return pd.DataFrame(rows)
