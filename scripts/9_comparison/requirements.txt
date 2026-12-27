@@ -1,0 +1,5 @@
+pyPINTS==1.3.0
+pysam
+pyliftover
+pyBigWig
+scikit-learn

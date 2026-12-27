@@ -10,7 +10,7 @@ TrackTx (the Nextflow pipeline) lives at https://github.com/serhataktay/tracktx.
 
 1. **Environment.** `conda env create -f environment.yml && conda activate tracktx-analysis`. Nextflow and Docker are needed for step 3. `bedtools`, `samtools` and `liftOver` must be on PATH; the robustness check also needs `bedGraphToBigWig`.
 2. **Reads.** Each sample sheet in `config/tracktx_runs/samplesheets/` lists the SRA or ENA run accessions (GEO accessions in `config/datasets_manifest.tsv`). TrackTx downloads them.
-3. **TrackTx runs.** One run per dataset with a parameter file in `config/tracktx_runs/params/`, for example `./run_pipeline.sh --params-file params/human_K562_vihervaara2017.yaml` from a TrackTx checkout (copy the parameter files and sample sheets into its `params/` and `samplesheets/` folders). The paper used TrackTx commit e185b1c, the same pipeline code as release 1.5.0. Outputs go to one folder per dataset below one results folder. (The Arabidopsis run was launched under the former file name arabidopsis_leaf_liu2019.yaml.)
+3. **TrackTx runs.** One run per dataset with a parameter file in `config/tracktx_runs/params/`, for example `./run_pipeline.sh --params-file params/human_K562_vihervaara2017.yaml` from a TrackTx checkout (copy the parameter files and sample sheets into its `params/` and `samplesheets/` folders). The paper used TrackTx commit 78bde5d, which is release 1.5.0 with the requirement that paired peaks have divergent strand orientation. Outputs go to one folder per dataset below one results folder. (The Arabidopsis run was launched under the former file name arabidopsis_leaf_liu2019.yaml.)
 4. **Analysis.** `./run_all.sh /path/to/tracktx/results [first_step]` writes tables and diagnostic plots to `results/` (`OUT` changes the folder). The two compute cost steps need the FASTQ files (`00_sra_cache`) and the logs of every run; set `SKIP_COST=1` to leave them out when you do not have these. Set `NEXTFLOW_LOGS='dir1 dir2'` (folders with the `.nextflow.log*` files of all attempts) to also rebuild the CPU cost of resumed runs.
 5. **Robustness check.** `TRACKTX_RESULTS=/path/to/tracktx/results scripts/1_qc/run_robustness.sh` (duplicates and multimapping reads). It is not part of `run_all.sh`; run `scripts/7_tables/collect_tables.py` again afterwards.
 
@@ -31,6 +31,7 @@ Self-test without real data: `python3 -I tests/test_synthetic.py` (planted-truth
 | `scripts/7_tables` | collects the tables of the paper into `results/tables/supplement/` |
 | `scripts/lib` | shared code |
 | `scripts/8_extensions` | held-out enhancer profiles, HSF tests and contrasts behind the main figures |
+| `scripts/9_comparison` | TrackTx against PINTS on the same alignments |
 | `tests/` | synthetic-data tests |
 | `FIGURE_MAP.md` | which analysis scripts lie behind each figure |
 
@@ -56,3 +57,14 @@ python3 scripts/4_enhancers/tuning_sweep.py --results <pipeline results> --cache
 ```
 
 `tuning_sweep.py` calls the TrackTx detector: clone TrackTx next to this repository or set `TRACKTX_DETECTOR`. It needs `pyliftover` and `pyBigWig`.
+
+## Comparison with PINTS
+
+After the two analyses above:
+
+```
+pip install -r scripts/9_comparison/requirements.txt
+scripts/9_comparison/run_comparison.sh <pipeline results>
+```
+
+It downloads the public K562 GRO-cap data, runs PINTS on the pipeline's alignments and writes the scores, the strand-shift control and the replicate tables to `results/comparison/results/`. Run times are measured separately with `scripts/9_comparison/timing_clean.py --full --full-pints`, on an otherwise idle computer.

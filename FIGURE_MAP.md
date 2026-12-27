@@ -20,3 +20,4 @@ Numbers are those of the paper. Names in the last column are `folder/script` und
 | S7 | Celastrol series and HSF knockouts | `2_expression`, `8_extensions/hsf1_tests` |
 | S8 | Effect of each detector setting | `4_enhancers/tuning_sweep` |
 | S9 | What the enhancer calls miss | `4_enhancers/external_h3k27ac`, `enhancer_depth_matched` |
+| S10 | Comparison with PINTS | `9_comparison` |
